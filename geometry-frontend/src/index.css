@@ -1,0 +1,1297 @@
+:root{
+  --glass: rgba(21, 23, 31, .55);
+  --border: rgba(255,255,255,.14);
+  --accent-point: #1f77b4;
+  --accent-line:  #00e0ff;
+  --accent-poly:  #ff2d95;
+  
+  /* Tema değişkenleri */
+  --bg-primary: #0f1115;
+  --bg-secondary: rgba(21, 23, 31, .55);
+  --text-primary: #e9eef5;
+  --text-secondary: rgba(233, 238, 245, 0.8);
+  --border-color: rgba(255,255,255,.14);
+  --glass-bg: rgba(21, 23, 31, .55);
+  --shadow: 0 14px 40px rgba(0,0,0,.38);
+  
+  /* Neon renkleri */
+  --neon-point: #1f77b4;
+  --neon-line: #00e0ff;
+  --neon-poly: #ff2d95;
+  --neon-dark: rgba(255, 255, 255, 0.8);
+  --neon-light: rgba(0, 0, 0, 0.8);
+  
+  /* Responsive tipografi */
+  --tb-min: 11px;
+  --tb-pref: 1.4vw;
+  --tb-max: 14px;
+}
+
+/* Light tema */
+[data-theme="light"] {
+  --bg-primary: #ffffff;
+  --bg-secondary: rgba(248, 250, 252, .8);
+  --text-primary: #1a202c;
+  --text-secondary: rgba(26, 32, 44, 0.8);
+  --border-color: rgba(0,0,0,.12);
+  --glass-bg: rgba(248, 250, 252, .8);
+  --shadow: 0 14px 40px rgba(0,0,0,.15);
+  
+  /* Light tema neon renkleri */
+  --neon-dark: rgba(0, 0, 0, 0.8);
+  --neon-light: rgba(255, 255, 255, 0.8);
+}
+
+*{ box-sizing: border-box; }
+html, body, #root{ height:100%; }
+body{
+  margin:0; 
+  color: var(--text-primary); 
+  background: var(--bg-primary);
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, "Helvetica Neue", Arial, "Apple Color Emoji","Segoe UI Emoji";
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+#map{ position:fixed; inset:0; }
+
+/* =========================================================
+   TOOLBAR — tek satır, yatay büyür; overflow olursa yatay scroll
+   ========================================================= */
+.toolbar{
+  position:fixed; top:18px; left:50%; transform:translateX(-50%);
+  z-index:1000;
+
+  display:flex; align-items:center; gap:12px;
+  flex-wrap:nowrap;                 /* TEK SATIR */
+  white-space:nowrap;
+  overflow-x:auto; overflow-y:hidden;  /* dar ekranda yatay kaydır */
+  scrollbar-width:none;                /* Firefox'ta scrollbar gizle */
+  max-width:92vw;
+  min-width: 320px;                   /* minimum genişlik */
+
+  padding:10px 14px; border-radius:20px;
+  background:var(--glass-bg); border:1px solid var(--border-color);
+  backdrop-filter:saturate(120%) blur(12px);
+  box-shadow:var(--shadow);
+  font-size: clamp(var(--tb-min), var(--tb-pref), var(--tb-max));
+  color: var(--text-primary);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.toolbar::-webkit-scrollbar{ display:none; } /* WebKit'te scrollbar gizle */
+
+/* Responsive toolbar düzenlemeleri */
+@media (max-width: 1200px) {
+  .toolbar {
+    gap: 8px;
+    padding: 10px 12px;
+    font-size: 11px;
+  }
+  
+  .grp {
+    gap: 6px;
+  }
+  
+  .lbl {
+    font-size: 10px;
+  }
+  
+  .seg .btn {
+    min-width: 60px;
+    padding: 6px 10px;
+    font-size: 10px;
+  }
+}
+
+@media (max-width: 900px) {
+  .toolbar {
+    gap: 6px;
+    padding: 8px 10px;
+    font-size: 10px;
+    max-width: 95vw;
+  }
+  
+  .grp {
+    gap: 4px;
+  }
+  
+  .lbl {
+    font-size: 9px;
+  }
+  
+  .seg .btn {
+    min-width: 45px;
+    padding: 6px 8px;
+    font-size: 9px;
+  }
+  
+  .btn-primary, .ghost {
+    padding: 6px 10px;
+    font-size: 9px;
+  }
+}
+
+@media (max-width: 600px) {
+  .toolbar {
+    top: 10px;
+    gap: 4px;
+    padding: 6px 8px;
+    font-size: 9px;
+    max-width: 98vw;
+    min-width: 260px;
+  }
+  
+  .grp {
+    gap: 3px;
+  }
+  
+  .lbl {
+    font-size: 8px;
+  }
+  
+  .seg .btn {
+    min-width: 35px;
+    padding: 4px 6px;
+    font-size: 8px;
+  }
+  
+  .btn-primary, .ghost {
+    padding: 4px 8px;
+    font-size: 8px;
+  }
+  
+  .kbd-hints {
+    gap: 3px;
+  }
+  
+  .kbd-pill {
+    padding: 3px 5px;
+    font-size: 8px;
+  }
+}
+
+.grp{ display:flex; align-items:center; gap:10px; flex-shrink:0; }
+.lbl{ opacity:.9; font-size:12px }
+
+/* Segmented control */
+.seg{
+  position:relative; display:flex; gap:8px; padding:6px; border-radius:999px;
+  background: rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12);
+  flex-shrink:0; /* kayarken daralmasın */
+}
+.seg .seg-slider{
+  position:absolute; top:6px; left:6px; height:calc(100% - 12px);
+  border-radius:999px; transition: transform .25s cubic-bezier(.22,.61,.36,1), width .25s;
+  background: rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.12);
+  box-shadow: 0 8px 20px rgba(0,0,0,.25);
+}
+.seg .btn{
+  position:relative; z-index:1; min-width:55px;
+  padding:8px 12px; border-radius:999px; border:1px solid var(--border-color);
+  background: transparent; color: var(--text-primary); cursor:pointer;
+  transition: transform .08s, background .2s, box-shadow .2s;
+  font-size: clamp(calc(var(--tb-min) - 1px), calc(var(--tb-pref) - 0.2vw), calc(var(--tb-max) - 1px));
+}
+.seg .btn.active{ box-shadow: inset 0 0 0 1px rgba(255,255,255,.22); }
+
+/* Modern buton ikonları */
+.btn-icon {
+  margin-right: 8px;
+  width: 16px;
+  height: 16px;
+  display: inline-block;
+  position: relative;
+  vertical-align: middle;
+}
+
+/* Nokta ikonu - modern daire */
+.icon-point::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 2px currentColor;
+  opacity: 0.3;
+}
+
+.icon-point::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+/* Çizgi ikonu - modern çizgi */
+.icon-line::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 2px;
+  background: currentColor;
+  border-radius: 1px;
+  box-shadow: 0 0 0 1px currentColor;
+  opacity: 0.3;
+}
+
+.icon-line::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 8px;
+  height: 1px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+/* Alan ikonu - modern çokgen */
+.icon-polygon::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border: 2px solid currentColor;
+  border-radius: 2px;
+  opacity: 0.3;
+}
+
+.icon-polygon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(45deg);
+  width: 6px;
+  height: 6px;
+  background: currentColor;
+  border-radius: 1px;
+}
+
+/* Tümü ikonu - modern grid */
+.icon-all::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 12px;
+  height: 12px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+  opacity: 0.3;
+}
+
+.icon-all::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 10px;
+  height: 10px;
+  background: 
+    linear-gradient(90deg, currentColor 0%, currentColor 33%, transparent 33%, transparent 66%, currentColor 66%),
+    linear-gradient(0deg, currentColor 0%, currentColor 33%, transparent 33%, transparent 66%, currentColor 66%);
+  background-size: 3px 3px;
+  border-radius: 1px;
+}
+
+/* Aktif durumda ikonlar daha parlak */
+.btn.active .btn-icon {
+  opacity: 1;
+}
+
+.btn.active .icon-point::before,
+.btn.active .icon-line::before,
+.btn.active .icon-polygon::before,
+.btn.active .icon-all::before {
+  opacity: 0.5;
+}
+
+/* Hover durumunda ikonlar */
+.btn:hover .btn-icon {
+  opacity: 0.9;
+}
+
+.btn:hover .icon-point::before,
+.btn:hover .icon-line::before,
+.btn:hover .icon-polygon::before,
+.btn:hover .icon-all::before {
+  opacity: 0.4;
+}
+
+/* =========================================================
+   NEON HOVER EFEKTLERİ — modern ve şık
+   ========================================================= */
+
+/* Toolbar butonları için ortak sınıf */
+.toolbtn {
+  position: relative;
+  overflow: visible;
+}
+
+.toolbtn::after {
+  content: '';
+  position: absolute;
+  bottom: -8px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 80%;
+  height: 3px;
+  border-radius: 2px;
+  opacity: 0;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  z-index: 1;
+}
+
+/* Hover efekti - yanıp sönmeden */
+.toolbtn:hover::after {
+  opacity: 0.8;
+  transform: translateX(-50%) scaleX(1);
+}
+
+/* Aktif durum - sürekli yanıp sönme */
+.toolbtn.is-active::after {
+  opacity: 1;
+  animation: neonBlink 1.2s ease-in-out infinite;
+}
+
+/* Nokta butonu neon efekti */
+.toolbtn.neon-point:hover::after,
+.toolbtn.neon-point.is-active::after {
+  background: var(--neon-point);
+  box-shadow: 0 0 10px var(--neon-point), 0 0 20px var(--neon-point);
+}
+
+/* Çizgi butonu neon efekti */
+.toolbtn.neon-line:hover::after,
+.toolbtn.neon-line.is-active::after {
+  background: var(--neon-line);
+  box-shadow: 0 0 10px var(--neon-line), 0 0 20px var(--neon-line);
+}
+
+/* Alan butonu neon efekti */
+.toolbtn.neon-poly:hover::after,
+.toolbtn.neon-poly.is-active::after {
+  background: var(--neon-poly);
+  box-shadow: 0 0 10px var(--neon-poly), 0 0 20px var(--neon-poly);
+}
+
+/* Mode butonları için neon efekti */
+.toolbtn.neon-mode:hover::after,
+.toolbtn.neon-mode.is-active::after {
+  --neon: var(--neon-dark);
+  background: var(--neon-dark);
+  box-shadow: 0 0 8px var(--neon-dark);
+}
+
+/* Light tema için mode butonları */
+[data-theme="light"] .toolbtn.neon-mode:hover::after,
+[data-theme="light"] .toolbtn.neon-mode.is-active::after {
+  --neon: #1a1a1a;
+  background: #1a1a1a;
+  box-shadow: 0 0 8px #1a1a1a;
+}
+
+/* Diğer butonlar için tema uyumlu neon */
+.toolbtn:hover::after:not(.neon-point):not(.neon-line):not(.neon-poly):not(.neon-mode),
+.toolbtn.is-active::after:not(.neon-point):not(.neon-line):not(.neon-poly):not(.neon-mode) {
+  background: var(--neon-dark);
+  box-shadow: 0 0 8px var(--neon-dark);
+}
+
+/* Light tema için koyu neon */
+[data-theme="light"] .toolbtn:hover::after:not(.neon-point):not(.neon-line):not(.neon-poly):not(.neon-mode),
+[data-theme="light"] .toolbtn.is-active::after:not(.neon-point):not(.neon-line):not(.neon-poly):not(.neon-mode) {
+  --neon: #1a1a1a;
+  background: #1a1a1a;
+  box-shadow: 0 0 8px #1a1a1a;
+}
+
+/* Neon blink animasyonu */
+@keyframes neonBlink {
+  0%, 100% {
+    opacity: 0.6;
+    transform: translateX(-50%) scaleX(1);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scaleX(1.1);
+  }
+}
+
+/* Reduced motion desteği */
+@media (prefers-reduced-motion: reduce) {
+  .toolbtn.is-active::after {
+    animation: none;
+    opacity: 0.8;
+  }
+}
+
+/* Segmented control için özel neon */
+.seg .toolbtn::after {
+  bottom: -6px;
+  height: 2px;
+  width: 70%;
+}
+
+/* Kbd pill için neon */
+.kbd-pill.toolbtn::after {
+  bottom: -4px;
+  height: 2px;
+  width: 60%;
+}
+
+/* Tip seg için neon vurgu (opsiyonel) */
+.btn.neon-point.active { box-shadow: 0 0 18px var(--accent-point); }
+.btn.neon-line.active  { box-shadow: 0 0 18px var(--accent-line); }
+.btn.neon-poly.active  { box-shadow: 0 0 18px var(--accent-poly); }
+
+.btn-primary{
+  padding:8px 12px; border-radius:10px; border:1px solid var(--border-color);
+  background:linear-gradient(135deg,#3ea0ff,#1f7bff);
+  color:#fff; cursor:pointer; box-shadow:0 8px 20px rgba(0,128,255,.28);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: clamp(calc(var(--tb-min) - 1px), calc(var(--tb-pref) - 0.2vw), calc(var(--tb-max) - 1px));
+}
+.ghost{
+  padding:8px 12px; border-radius:10px; border:1px solid var(--border-color);
+  background:rgba(255,255,255,.06); color: var(--text-primary); cursor:pointer;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  font-size: clamp(calc(var(--tb-min) - 1px), calc(var(--tb-pref) - 0.2vw), calc(var(--tb-max) - 1px));
+}
+
+/* Light tema için ghost buton arka planı */
+[data-theme="light"] .ghost {
+  background: rgba(0,0,0,.06);
+}
+
+/* Light tema için input alanları */
+[data-theme="light"] .input,
+[data-theme="light"] .popup input {
+  background: rgba(0,0,0,.06);
+}
+
+/* Klavye ipuçları */
+.kbd-hints{ display:flex; gap:8px; margin-left:6px; }
+.kbd-pill{
+  display:flex; align-items:center; gap:8px;
+  padding:8px 10px; border-radius:12px; border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.06);
+}
+.kbd{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+
+/* =========================================================
+   LEGEND
+   ========================================================= */
+.legend{
+  position:fixed; right:18px; bottom:18px; z-index:900;
+  display:flex; gap:10px; align-items:center;
+  padding:8px 12px; border-radius:12px; background:var(--glass-bg); border:1px solid var(--border-color);
+  backdrop-filter:saturate(120%) blur(10px);
+  color: var(--text-primary);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.legend .chip{ display:flex; align-items:center; gap:8px; }
+.legend .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+.legend .dot.point{ background:var(--accent-point); box-shadow:0 0 12px var(--accent-point); }
+.legend .dot.line{  background:var(--accent-line);  box-shadow:0 0 12px var(--accent-line); }
+.legend .dot.poly{  background:var(--accent-poly);  box-shadow:0 0 12px var(--accent-poly); }
+.legend .total{ opacity:.85 }
+
+/* =========================================================
+   POPUP
+   ========================================================= */
+.popup{
+  position:absolute; transform:translate(-50%, -12px); min-width:360px;
+  background:var(--glass-bg); border:1px solid var(--border-color); border-radius:16px;
+  box-shadow:var(--shadow); color: var(--text-primary); padding:12px;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.popup-header{ display:flex; align-items:center; justify-content:space-between; margin-bottom:10px; }
+.type-chip{ display:flex; gap:8px; align-items:center; font-weight:700; }
+.type-chip .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; background:#fff; }
+.popup-grid{
+  display:grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap:10px;
+}
+.popup input{
+  width:100%; padding:10px; border-radius:10px; border:1px solid var(--border-color);
+  background:rgba(255,255,255,.06); color: var(--text-primary); outline:none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+/* >>> placeholder ve disabled görünümü */
+.popup input::placeholder{ color: var(--text-secondary); }
+.popup input:disabled{
+  color: var(--text-secondary);
+  -webkit-text-fill-color: var(--text-secondary); /* Safari */
+}
+
+.popup .mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.popup .row{ display:flex; gap:8px; justify-content:flex-end; margin-top:12px; }
+.popup .close{ background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.16); border-radius:10px; color:#fff; padding:4px 8px; cursor:pointer; }
+
+/* =========================================================
+   TOAST
+   ========================================================= */
+.toast{
+  position:fixed; left:50%; bottom:22px; transform:translateX(-50%);
+  background:rgba(0,0,0,.75); border:1px solid rgba(255,255,255,.14);
+  color:#fff; padding:10px 14px; border-radius:12px; z-index:1200;
+}
+
+/* =========================================================
+   RIPPLE
+   ========================================================= */
+.map-ripple{
+  position:fixed; width:2px; height:2px; border:3px solid #fff; border-radius:50%;
+  transform:translate(-50%, -50%); pointer-events:none;
+  animation:ripple .6s ease-out forwards;
+}
+@keyframes ripple{ from{opacity:.9; transform:translate(-50%,-50%) scale(1);} to{opacity:0; transform:translate(-50%,-50%) scale(22);} }
+
+/* =========================================================
+   NEON altın outline (dış halo, içi dolmasın)
+   ========================================================= */
+.seg.neon-gold{
+  position: relative;
+  border: 1px solid rgba(255,213,74,.85);
+  box-shadow:
+    0 0 16px rgba(255,213,74,.35),
+    0 0 2px rgba(255,213,74,.5),
+    inset 0 0 0 1px rgba(255,213,74,.18);
+}
+.seg.neon-gold::after{
+  content: "";
+  position: absolute; inset: -10px; border-radius: 999px;
+  box-shadow: 0 0 40px rgba(255,213,74,.28), 0 0 72px rgba(255,213,74,.18);
+  pointer-events: none;
+}
+.seg.neon-gold .seg-slider{
+  background: rgba(255,255,255,.06);
+  border: 1px solid rgba(255,255,255,.14);
+  backdrop-filter: saturate(130%) blur(6px);
+  box-shadow: 0 6px 18px rgba(0,0,0,.25);
+}
+
+/* =========================================================
+   LIST PANEL — slide in/out, kapalıyken yalnız başlık görünür
+   ========================================================= */
+.list-panel{
+  --list-head-h:56px;                   /* başlık yüksekliği */
+  --list-w: min(560px, 44vw);           /* hem açık hem kapalı genişlik */
+
+  position: fixed; right: 18px; bottom: 18px;
+  width: var(--list-w);                 /* <— tek yer */
+  max-height: calc(100vh - 140px);
+  background: var(--glass-bg);
+  backdrop-filter: saturate(140%) blur(14px);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--shadow);
+  color: var(--text-primary);
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  border-radius: 16px;
+  z-index: 900;
+  display: flex; flex-direction: column;
+  overflow: hidden;
+  transform: translateY(0);
+  transition: transform .35s cubic-bezier(.22,.61,.36,1),
+              width .35s cubic-bezier(.22,.61,.36,1),
+              box-shadow .35s;
+}
+.list-panel .panel-head{
+  display:flex; align-items:center; justify-content:space-between;
+  padding: 12px 14px; gap: 12px; cursor: pointer;
+  border-bottom: 1px solid var(--border);
+  min-height: var(--list-head-h);
+}
+
+.list-panel .panel-head .title{
+  font-weight: 700; letter-spacing:.2px;
+  display:flex; align-items:center; gap:10px;
+}
+.list-panel .panel-head .chev{
+  display:inline-flex; align-items:center; justify-content:center;
+  width:22px; height:22px; border-radius:50%;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.12);
+  transition: transform .35s cubic-bezier(.22,.61,.36,1), background .2s;
+  transform: rotate(180deg);  /* açıkken AŞAĞI göstermesi için */
+}
+/* Kapalıyken YUKARI göstersin (rotasyon sıfır) */
+.list-panel.collapsed .panel-head .chev{ transform: rotate(0deg); }
+
+
+.list-panel .panel-head .actions{ display:flex; gap:8px; align-items:center; }
+.input{
+  background: rgba(255,255,255,.06); color: var(--text-primary);
+  border: 1px solid var(--border-color);
+  padding: 8px 10px; border-radius: 10px; outline: none;
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.input.search{ width: 220px; }
+.input.idbox{ width: 120px; text-align:center; }
+
+/* Kapalıyken sadece başlık görünür; gövdeyi tamamen sakla */
+.list-panel.collapsed{
+  transform: translateY(calc(100% - var(--list-head-h)));
+  width: var(--list-w);                 /* <— artık daralmıyor */
+  box-shadow: 0 8px 22px rgba(0,0,0,.35);
+}
+.list-panel.collapsed .table-wrap{ display:none; } /* gövdeyi tamamen gizle */
+
+
+.table-wrap{ overflow:auto; }
+.nice-table{ width:100%; border-collapse:collapse; font-size:14px; }
+.nice-table th, .nice-table td{
+  padding: 10px 12px; text-align: left; border-bottom: 1px solid rgba(255,255,255,.08);
+}
+.nice-table thead th{
+  position: sticky; top: 0; background: rgba(10,10,16,.65); backdrop-filter: blur(4px);
+  z-index: 1;
+}
+.nice-table tbody tr:hover{ background: rgba(255,255,255,.06); }
+.mono{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+.truncate{ max-width: 260px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+
+.btn-primary.sm{ padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+.ghost.sm{ padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+.type-pill{
+  display:inline-flex; align-items:center; gap:8px;
+  padding: 4px 10px; border-radius: 999px; font-weight:600;
+  background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.14);
+}
+.type-pill .dot{ width:10px; height:10px; border-radius:50%; display:inline-block; }
+.type-pill.point .dot{      background: var(--accent-point); box-shadow: 0 0 10px var(--accent-point); }
+.type-pill.linestring .dot{ background: var(--accent-line);  box-shadow: 0 0 10px var(--accent-line); }
+.type-pill.polygon .dot{    background: var(--accent-poly);  box-shadow: 0 0 10px var(--accent-poly); }
+
+/* ==== Basemap Seg (elit görünüm) ===================================== */
+.seg-bm{
+  --bm-h: 34px;
+  height: var(--bm-h);
+  min-width: 240px;
+  padding: 4px;
+  background: rgba(24,24,28,.35);
+  border: 1px solid rgba(255,255,255,.12);
+  border-radius: 999px;
+  backdrop-filter: saturate(120%) blur(10px);
+  position: relative;
+}
+.seg-bm .btn{
+  height: calc(var(--bm-h) - 8px);
+  padding: 0 18px 0 28px;         /* solda swatch için boşluk */
+  font-weight: 600;
+  letter-spacing: .2px;
+  color: rgba(255,255,255,.92);
+}
+.seg-bm .btn.active{ color:#fff; animation: bm-pop .18s ease-out; }
+.seg-bm .seg-slider{
+  height: calc(var(--bm-h) - 8px);
+  top: 4px;
+  background: radial-gradient(60px 60px at 50% 50%, rgba(255,255,255,.22), rgba(255,255,255,.10) 70%, rgba(255,255,255,0) 72%),
+              linear-gradient(180deg, rgba(255,255,255,.20), rgba(255,255,255,.05));
+  border: 1px solid rgba(255,255,255,.20);
+  border-radius: 999px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.35), inset 0 0 0 1px rgba(255,255,255,.08);
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), width .28s cubic-bezier(.2,.8,.2,1);
+}
+
+/* Sol tarafta mini önizleme swatch’ı */
+.seg-bm .btn::before{
+  content:"";
+  position:absolute; left:10px; top:50%; transform:translateY(-50%);
+  width:14px; height:14px; border-radius:4px;
+  border:1px solid rgba(255,255,255,.25);
+  filter: saturate(115%);
+}
+.seg-bm .btn.bm-osm::before{
+  background-image: linear-gradient(135deg, #9ed0ff, #9ee2b0);
+}
+.seg-bm .btn.bm-voyager::before{
+  background-image: linear-gradient(135deg, #f0f6ff, #ffdb99);
+}
+.seg-bm .btn.bm-sat::before{
+  background-image: linear-gradient(135deg, #0a2b4e, #153b2c);
+}
+
+/* “aktif” olduğunda ufak zıplama */
+@keyframes bm-pop{
+  from{ transform: scale(.96); opacity:.85; }
+  to  { transform: scale(1);    opacity:1;   }
+}
+
+/* === Basemap Dropdown (bm-*) — yalnızca harita seçiciyi etkiler === */
+.bm-dd{
+  position: relative;
+  z-index: 1100;           /* toolbar üstünde kalsın */
+}
+.bm-trigger{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 14px 0 34px;  /* solda swatch alanı */
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(24,24,28,.35);
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: .2px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.24);
+  backdrop-filter: saturate(120%) blur(8px);
+}
+.bm-trigger .swatch{
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; border-radius: 5px;
+  border: 1px solid rgba(255,255,255,.25);
+}
+.bm-trigger.osm .swatch{
+  background-image: linear-gradient(135deg, #9ed0ff, #9ee2b0);
+}
+.bm-trigger.voyager .swatch{
+  background-image: linear-gradient(135deg, #f0f6ff, #ffdb99);
+}
+.bm-trigger.satellite .swatch{
+  background-image: linear-gradient(135deg, #0a2b4e, #153b2c);
+}
+.bm-trigger .chev{ opacity:.85; }
+
+/* Menü (hover/focus-within ile açılır) */
+.bm-menu{
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(28,28,32,.58);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.05);
+  backdrop-filter: saturate(120%) blur(10px);
+
+  transform-origin: 20% 0%;
+  transform: translateY(-6px) scaleY(.96);
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s ease, visibility .22s step-end;
+}
+.bm-dd:hover .bm-menu,
+.bm-dd:focus-within .bm-menu{
+  transform: translateY(0) scaleY(1);
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s ease, visibility 0s;
+}
+
+/* Menü öğeleri */
+.bm-item{
+  width: 100%;
+  display: grid;
+  grid-template-columns: 24px 1fr 18px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  margin: 2px 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f0f0f0;
+  text-align: left;
+  font-weight: 600;
+  letter-spacing: .2px;
+  border: 1px solid transparent;
+  transition: background .18s ease, border-color .18s ease, transform .06s ease;
+}
+.bm-item:hover{ background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
+.bm-item:active{ transform: scale(.98); }
+
+.bm-item .swatch{
+  width: 16px; height: 16px; border-radius: 5px;
+  border: 1px solid rgba(255,255,255,.25);
+}
+.bm-item.osm .swatch{
+  background-image: linear-gradient(135deg, #9ed0ff, #9ee2b0);
+}
+.bm-item.voyager .swatch{
+  background-image: linear-gradient(135deg, #f0f6ff, #ffdb99);
+}
+.bm-item.satellite .swatch{
+  background-image: linear-gradient(135deg, #0a2b4e, #153b2c);
+}
+.bm-item .check{
+  opacity: 0; color: #fff;
+  transition: opacity .18s ease;
+}
+.bm-item.active .check{ opacity: 1; }
+
+/* Küçük parıltı (menü açılırken) */
+.bm-dd:hover .bm-menu::after,
+.bm-dd:focus-within .bm-menu::after{
+  content:"";
+  position:absolute; inset:0;
+  pointer-events:none;
+  background: radial-gradient(200px 40px at 40% -20px, rgba(255,255,255,.25), transparent 60%);
+  opacity:.35;
+  animation: bm-sheen .6s ease forwards;
+}
+@keyframes bm-sheen{
+  from{ opacity:.0; transform: translateY(-6px); }
+  to  { opacity:.35; transform: translateY(0); }
+}
+
+/* === Basemap Dropdown (bm-*) — sadece harita seçiciyi etkiler === */
+.toolbar{ overflow: visible; }          /* menü taşabilsin */
+.grp{ position: relative; }             /* referans konum */
+
+.bm-dd{
+  position: relative;
+  z-index: 1100;                        /* toolbar üstünde */
+}
+.bm-trigger{
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 14px 0 34px;               /* solda swatch alanı */
+  border-radius: 999px;
+  border: 1px solid rgba(255,255,255,.16);
+  background: rgba(24,24,28,.35);
+  color: #fff;
+  font-weight: 600;
+  letter-spacing: .2px;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.06), 0 10px 24px rgba(0,0,0,.24);
+  backdrop-filter: saturate(120%) blur(8px);
+}
+.bm-trigger .swatch{
+  position: absolute; left: 10px; top: 50%; transform: translateY(-50%);
+  width: 16px; height: 16px; border-radius: 5px;
+  border: 1px solid rgba(255,255,255,.25);
+}
+/* aktif görsel ipuçları */
+.bm-trigger.osm .swatch{       background-image: linear-gradient(135deg, #9ed0ff, #9ee2b0); }
+.bm-trigger.voyager .swatch{   background-image: linear-gradient(135deg, #f0f6ff, #ffdb99); }
+.bm-trigger.satellite .swatch{ background-image: linear-gradient(135deg, #0a2b4e, #153b2c); }
+
+.bm-menu{
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  min-width: 220px;
+  padding: 8px;
+  border-radius: 14px;
+  background: rgba(28,28,32,.58);
+  border: 1px solid rgba(255,255,255,.14);
+  box-shadow: 0 18px 40px rgba(0,0,0,.45), inset 0 0 0 1px rgba(255,255,255,.05);
+  backdrop-filter: saturate(120%) blur(10px);
+
+  transform-origin: 20% 0%;
+  transform: translateY(-6px) scaleY(.96);
+  opacity: 0; visibility: hidden; pointer-events: none;
+  transition: transform .22s cubic-bezier(.2,.8,.2,1), opacity .22s ease, visibility .22s step-end;
+}
+.bm-dd:hover .bm-menu,
+.bm-dd:focus-within .bm-menu{
+  transform: translateY(0) scaleY(1);
+  opacity: 1; visibility: visible; pointer-events: auto;
+  transition: transform .28s cubic-bezier(.2,.8,.2,1), opacity .28s ease, visibility 0s;
+}
+
+.bm-item{
+  width: 100%;
+  display: grid;
+  grid-template-columns: 24px 1fr 18px;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 10px;
+  margin: 2px 0;
+  border-radius: 10px;
+  background: transparent;
+  color: #f0f0f0;
+  text-align: left;
+  font-weight: 600;
+  letter-spacing: .2px;
+  border: 1px solid transparent;
+  transition: background .18s ease, border-color .18s ease, transform .06s ease;
+}
+.bm-item:hover{ background: rgba(255,255,255,.06); border-color: rgba(255,255,255,.12); }
+.bm-item:active{ transform: scale(.98); }
+
+.bm-item .swatch{
+  width: 16px; height: 16px; border-radius: 5px;
+  border: 1px solid rgba(255,255,255,.25);
+}
+.bm-item.osm .swatch{       background-image: linear-gradient(135deg, #9ed0ff, #9ee2b0); }
+.bm-item.voyager .swatch{   background-image: linear-gradient(135deg, #f0f6ff, #ffdb99); }
+.bm-item.satellite .swatch{ background-image: linear-gradient(135deg, #0a2b4e, #153b2c); }
+
+.bm-item .check{ opacity: 0; color: #fff; transition: opacity .18s ease; }
+.bm-item.active .check{ opacity: 1; }
+
+/* açılışta hafif parıltı */
+.bm-dd:hover .bm-menu::after,
+.bm-dd:focus-within .bm-menu::after{
+  content:"";
+  position:absolute; inset:0; pointer-events:none;
+  background: radial-gradient(200px 40px at 40% -20px, rgba(255,255,255,.25), transparent 60%);
+  opacity:.35; animation: bm-sheen .6s ease forwards;
+}
+@keyframes bm-sheen{
+  from{ opacity:.0; transform: translateY(-6px); }
+  to  { opacity:.35; transform: translateY(0); }
+}
+
+
+/* Popup ölçüleri ve responsive davranış */
+.popup {
+  width: clamp(320px, 46vw, 640px);
+  max-width: min(96vw, 720px);
+  border-radius: 12px;
+  will-change: transform;
+}
+
+/* Başlık sürükleme ipucu */
+.popup-header {
+  cursor: move;
+  user-select: none;
+}
+
+/* Gövde kaydırılabilir */
+.popup-body {
+  max-height: calc(100vh - 160px); /* üst/alt nefes alanı */
+  overflow: auto;
+  padding-bottom: 12px;
+}
+
+/* Alt butonları sabitle */
+.popup-actions {
+  position: sticky;
+  bottom: 0;
+  background: var(--popup-bg, rgba(0,0,0,0.35));
+  backdrop-filter: inherit;
+  padding-top: 8px;
+  margin-top: 8px;
+}
+
+/* Daha dar ekranlar */
+@media (max-width: 900px) {
+  .popup { width: min(96vw, 560px); }
+  .popup-body { max-height: calc(100vh - 120px); }
+}
+@media (max-width: 600px) {
+  .popup { width: 96vw; border-radius: 10px; }
+  .popup-body { max-height: calc(100vh - 100px); }
+}
+
+/* Sıkı tablo ve iç kaydırma için küçük iyileştirme */
+.nice-table.small td, .nice-table.small th { padding: 4px 6px; font-size: 12.5px; }
+.table-wrap.compact { max-height: 200px; }
+
+/* =========================================================
+   TOOLTIP SİSTEMİ — modern, animasyonlu, şık
+   ========================================================= */
+.tooltip {
+  position: relative;
+  display: inline-block;
+}
+
+.tooltip .tooltip-content {
+  visibility: hidden;
+  opacity: 0;
+  position: absolute;
+  z-index: 2000;
+  top: 125%;
+  left: 50%;
+  transform: translateX(-50%) translateY(8px);
+  background: rgba(15, 17, 21, 0.95);
+  color: #fff;
+  text-align: center;
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+  max-width: 280px;
+  word-wrap: break-word;
+  white-space: normal;
+  line-height: 1.4;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4), 
+              0 0 0 1px rgba(255, 255, 255, 0.1);
+  backdrop-filter: blur(8px);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  
+  /* Animasyon */
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transform-origin: center top;
+}
+
+.tooltip .tooltip-content::after {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border: 5px solid transparent;
+  border-bottom-color: rgba(15, 17, 21, 0.95);
+  filter: drop-shadow(0 -2px 4px rgba(0, 0, 0, 0.3));
+}
+
+.tooltip:hover .tooltip-content {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+/* Tooltip için özel pozisyonlama */
+.tooltip.tooltip-top .tooltip-content {
+  bottom: 125%;
+  top: auto;
+}
+
+.tooltip.tooltip-bottom .tooltip-content {
+  top: 125%;
+  bottom: auto;
+}
+
+.tooltip.tooltip-bottom .tooltip-content::after {
+  top: -5px;
+  border-top-color: transparent;
+  border-bottom-color: rgba(15, 17, 21, 0.95);
+}
+
+.tooltip.tooltip-left .tooltip-content {
+  right: 125%;
+  left: auto;
+  top: 50%;
+  transform: translateY(-50%) translateX(-8px);
+}
+
+.tooltip.tooltip-left .tooltip-content::after {
+  left: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-left-color: rgba(15, 17, 21, 0.95);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-right-color: transparent;
+}
+
+.tooltip.tooltip-right .tooltip-content {
+  left: 125%;
+  right: auto;
+  top: 50%;
+  transform: translateY(-50%) translateX(8px);
+}
+
+.tooltip.tooltip-right .tooltip-content::after {
+  right: 100%;
+  top: 50%;
+  transform: translateY(-50%);
+  border-right-color: rgba(15, 17, 21, 0.95);
+  border-top-color: transparent;
+  border-bottom-color: transparent;
+  border-left-color: transparent;
+}
+
+/* Toolbar butonları için özel tooltip stilleri */
+.toolbar .tooltip .tooltip-content {
+  font-size: 11px;
+  padding: 6px 10px;
+  max-width: 200px;
+  background: rgba(20, 22, 28, 0.95);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+/* Segmented control butonları için tooltip */
+.seg .btn {
+  position: relative;
+}
+
+.seg .btn .tooltip-content {
+  top: 140%;
+  font-size: 11px;
+  padding: 6px 10px;
+  max-width: 180px;
+}
+
+/* Responsive tooltip - küçük ekranlarda daha küçük */
+@media (max-width: 768px) {
+  .tooltip .tooltip-content {
+    font-size: 10px;
+    padding: 5px 8px;
+    max-width: 160px;
+  }
+  
+  .toolbar .tooltip .tooltip-content {
+    font-size: 10px;
+    padding: 4px 8px;
+    max-width: 140px;
+  }
+}
+
+/* =========================================================
+   MODERN ANİMASYONLAR — profesyonel ve şık
+   ========================================================= */
+
+/* Buton hover animasyonları */
+.btn, .btn-primary, .ghost, .kbd-pill {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+  transform: translateZ(0); /* GPU acceleration */
+}
+
+.btn:hover, .btn-primary:hover, .ghost:hover, .kbd-pill:hover {
+  transform: translateY(-1px) translateZ(0);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.btn:active, .btn-primary:active, .ghost:active, .kbd-pill:active {
+  transform: translateY(0) translateZ(0);
+  transition: all 0.1s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Segmented control butonları için özel animasyon */
+.seg .btn {
+  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.seg .btn:hover {
+  transform: translateY(-1px) translateZ(0);
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.seg .btn.active {
+  transform: translateY(-1px) translateZ(0);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+}
+
+/* Toolbar genel animasyonu */
+.toolbar {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Liste paneli animasyonu */
+.list-panel {
+  transition: all 0.35s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+.list-panel:hover {
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.45);
+}
+
+/* Popup animasyonu */
+.popup {
+  animation: popupSlideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes popupSlideIn {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -12px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -12px) scale(1);
+  }
+}
+
+/* Toast animasyonu */
+.toast {
+  animation: toastSlideUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+@keyframes toastSlideUp {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+}
+
+/* Legend animasyonu */
+.legend {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.legend:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
+}
+
+/* Tablo satır hover animasyonu */
+.nice-table tbody tr {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.nice-table tbody tr:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateX(2px);
+}
+
+/* Input focus animasyonu */
+.input:focus, .popup input:focus {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15), 0 0 0 2px rgba(59, 130, 246, 0.5);
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Basemap dropdown animasyonu */
+.bm-dd:hover .bm-trigger {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.2);
+}
+
+/* Loading animasyonu için pulse efekti */
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.7;
+  }
+}
+
+.loading {
+  animation: pulse 1.5s ease-in-out infinite;
+}
+
+/* Smooth scroll animasyonu */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Fade in animasyonu */
+.fade-in {
+  animation: fadeIn 0.5s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
